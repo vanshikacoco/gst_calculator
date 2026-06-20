@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GST Calculator - Digital Heroes</title>
+    <!-- Modern Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* CSS Reset & Variables */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        :root {
+            --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #311042 100%);
+            --card-bg: rgba(30, 27, 75, 0.4);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --card-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+            
+            --primary-gradient: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+            --primary-hover: linear-gradient(135deg, #4f46e5 0%, #9333ea 100%);
+            --button-glow: 0 4px 20px rgba(168, 85, 247, 0.4);
+            
+            --hero-gradient: linear-gradient(135deg, #06b6d4 0%, #3b82f6 100%);
+            --hero-glow: 0 4px 20px rgba(6, 182, 212, 0.3);
+            
+            --danger-color: #ef4444;
+            --danger-bg: rgba(239, 68, 68, 0.1);
+            
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            padding: 2rem 1rem;
+            color: var(--text-primary);
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Ambient Glow Blobs for Aesthetics */
+        body::before, body::after {
+            content: '';
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            filter: blur(120px);
+            z-index: -1;
+            opacity: 0.5;
+        }
+        body::before {
+            top: 10%;
+            left: 10%;
+            background: #4f46e5;
+        }
+        body::after {
+            bottom: 10%;
+            right: 10%;
+            background: #a855f7;
+        }
+
+        /* Container & Card Layout */
+        .app-container {
+            width: 100%;
+            max-width: 480px;
+            margin: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            z-index: 10;
+        }
+
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            padding: 2.5rem 2rem;
+            box-shadow: var(--card-shadow);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5), 0 0 20px rgba(99, 102, 241, 0.1);
+        }
+
+        /* Typography */
+        h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.25rem;
+            font-weight: 800;
+            text-align: center;
+            margin-bottom: 2rem;
+            background: linear-gradient(to right, #ffffff, #c084fc, #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.025em;
+        }
+
+        /* Form Controls */
+        .form-group {
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .currency-symbol {
+            position: absolute;
+            left: 1rem;
+            font-size: 1.25rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            pointer-events: none;
+            transition: color 0.2s ease;
+        }
+
+        .form-input {
+            width: 100%;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1.5px solid var(--card-border);
+            border-radius: 12px;
+            padding: 0.875rem 1rem 0.875rem 2.5rem;
+            color: var(--text-primary);
+            font-size: 1.125rem;
+            font-weight: 500;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            outline: none;
+        }
+
+        .form-select {
+            width: 100%;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1.5px solid var(--card-border);
+            border-radius: 12px;
+            padding: 0.875rem 1rem;
+            color: var(--text-primary);
+            font-size: 1.125rem;
+            font-weight: 500;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            outline: none;
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2394a3b8'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 1rem center;
+            background-size: 1.25rem;
+        }
+
+        .form-input:focus, .form-select:focus {
+            border-color: #6366f1;
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.25);
+            background: rgba(15, 23, 42, 0.8);
+        }
+
+        .form-input:focus + .currency-symbol {
+            color: #6366f1;
+        }
+
+        /* Error States */
+        .error-message {
+            color: var(--danger-color);
+            font-size: 0.825rem;
+            margin-top: 0.4rem;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            opacity: 0;
+            transform: translateY(-5px);
+            transition: all 0.3s ease;
+            height: 0;
+            overflow: hidden;
+        }
+
+        .error-message.visible {
+            opacity: 1;
+            transform: translateY(0);
+            height: auto;
+            margin-top: 0.5rem;
+        }
+
+        .form-input.is-invalid {
+            border-color: var(--danger-color);
+            background: rgba(239, 68, 68, 0.05);
+        }
+
+        .form-input.is-invalid:focus {
+            box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.2);
+        }
+
+        /* Buttons Grid */
+        .btn-group {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .btn {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 600;
+            font-size: 1rem;
+            padding: 0.875rem 1.5rem;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary {
+            background: var(--primary-gradient);
+            color: #ffffff;
+            box-shadow: var(--button-glow);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 24px rgba(168, 85, 247, 0.5);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-primary);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary:active {
+            transform: translateY(0);
+        }
+
+        /* Results Panel */
+        .results-panel {
+            margin-top: 2rem;
+            background: rgba(15, 23, 42, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 1.5rem;
+            display: none; /* Controlled via JS */
+            flex-direction: column;
+            gap: 1rem;
+            animation: slideDown 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px) scale(0.98);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .result-row:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+            padding-top: 0.5rem;
+        }
+
+        .result-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .result-val {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .result-row.total .result-label {
+            font-weight: 700;
+            font-size: 1rem;
+            color: #ffffff;
+        }
+
+        .result-row.total .result-val {
+            font-size: 1.35rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #38bdf8, #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Creator & Digital Heroes Button Section */
+        .author-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 0.75rem 1rem;
+            width: 100%;
+            font-size: 0.825rem;
+            color: var(--text-secondary);
+            line-height: 1.4;
+            margin-bottom: 1.75rem;
+            text-align: center;
+        }
+
+        .author-card strong,
+        .author-card a {
+            color: var(--text-primary);
+            text-decoration: none;
+            transition: color 0.2s ease;
+        }
+
+        .author-card a:hover {
+            color: #c084fc;
+            text-decoration: underline;
+        }
+
+        .btn-hero {
+            background: var(--hero-gradient);
+            color: #ffffff;
+            font-size: 0.95rem;
+            padding: 0.75rem 1.75rem;
+            box-shadow: var(--hero-glow);
+            width: 100%;
+            margin-top: 1.5rem;
+        }
+
+        .btn-hero:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 6px 24px rgba(6, 182, 212, 0.5);
+            background: linear-gradient(135deg, #0891b2 0%, #2563eb 100%);
+        }
+
+        .btn-hero:active {
+            transform: translateY(0) scale(1);
+        }
+
+        /* Footer Info */
+        footer {
+            margin-top: 2rem;
+            text-align: center;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            line-height: 1.4;
+            max-width: 320px;
+            z-index: 10;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 480px) {
+            .card {
+                padding: 1.75rem 1.25rem;
+            }
+            h1 {
+                font-size: 1.85rem;
+            }
+            .btn-group {
+                grid-template-columns: 1fr;
+                gap: 0.75rem;
+            }
+            .btn-secondary {
+                order: 2;
+            }
+            .btn-primary {
+                order: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Main Calculator Card -->
+        <main class="card">
+            <h1>GST Calculator</h1>
+
+            <div class="author-card">
+                Created by: <strong>Vanshika</strong> &nbsp;•&nbsp; 
+                Email: <a href="mailto:vc315315@gmail.com">vc315315@gmail.com</a>
+            </div>
+
+            <form id="gstForm" onsubmit="event.preventDefault();">
+                <!-- Amount Input Field -->
+                <div class="form-group">
+                    <label for="amount" class="form-label">Amount (₹)</label>
+                    <div class="input-wrapper">
+                        <span class="currency-symbol">₹</span>
+                        <input 
+                            type="number" 
+                            id="amount" 
+                            class="form-input" 
+                            placeholder="Enter amount" 
+                            step="any"
+                            min="0"
+                            autocomplete="off"
+                        >
+                    </div>
+                    <div id="amountError" class="error-message">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                        <span id="errorText">Please enter an amount</span>
+                    </div>
+                </div>
+
+                <!-- GST Percentage Dropdown -->
+                <div class="form-group">
+                    <label for="gstPercent" class="form-label">GST Rate</label>
+                    <select id="gstPercent" class="form-select" onchange="toggleCustomGstRate()">
+                        <option value="5" selected>5%</option>
+                        <option value="12">12%</option>
+                        <option value="18">18%</option>
+                        <option value="28">28%</option>
+                        <option value="custom">Custom Rate (%)</option>
+                    </select>
+                </div>
+
+                <!-- Custom GST Rate Input Field (Hidden by default) -->
+                <div id="customGstGroup" class="form-group" style="display: none;">
+                    <label for="customGstRate" class="form-label">Custom GST Rate (%)</label>
+                    <div class="input-wrapper">
+                        <input 
+                            type="number" 
+                            id="customGstRate" 
+                            class="form-input" 
+                            placeholder="Enter custom percentage" 
+                            step="any"
+                            min="0"
+                            style="padding-left: 1rem;"
+                        >
+                    </div>
+                    <div id="customGstError" class="error-message">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                        <span id="customErrorText">Please enter a valid rate</span>
+                    </div>
+                </div>
+
+                <!-- Calculate & Reset Buttons -->
+                <div class="btn-group">
+                    <button type="button" id="btnCalculate" class="btn btn-primary" onclick="calculateGST()">Calculate GST</button>
+                    <button type="button" id="btnReset" class="btn btn-secondary" onclick="resetForm()">Reset</button>
+                </div>
+            </form>
+
+            <!-- Results Output Panel -->
+            <div id="resultsPanel" class="results-panel">
+                <div class="result-row">
+                    <span class="result-label">Original Amount</span>
+                    <span id="resOriginal" class="result-val">₹ 0.00</span>
+                </div>
+                <div class="result-row">
+                    <span class="result-label">GST Percentage</span>
+                    <span id="resPercent" class="result-val">0%</span>
+                </div>
+                <div class="result-row">
+                    <span class="result-label">GST Amount</span>
+                    <span id="resGstAmount" class="result-val">₹ 0.00</span>
+                </div>
+                <div class="result-row total">
+                    <span class="result-label">Total Amount Including GST</span>
+                    <span id="resTotal" class="result-val">₹ 0.00</span>
+                </div>
+            </div>
+            <!-- Built for Digital Heroes Button -->
+            <button type="button" class="btn btn-hero" onclick="openHeroLink()">Built for Digital Heroes</button>
+        </main>
+    </div>
+
+    <!-- Small Footer -->
+    <footer>
+        A simple GST Calculator for quick tax calculations.
+    </footer>
+
+    <!-- Scripting for GST Calculator -->
+    <script>
+        const amountInput = document.getElementById('amount');
+        const amountError = document.getElementById('amountError');
+        const errorText = document.getElementById('errorText');
+        const gstPercentSelect = document.getElementById('gstPercent');
+        const resultsPanel = document.getElementById('resultsPanel');
+
+        // Custom GST rate selectors
+        const customGstGroup = document.getElementById('customGstGroup');
+        const customGstRateInput = document.getElementById('customGstRate');
+        const customGstError = document.getElementById('customGstError');
+        const customErrorText = document.getElementById('customErrorText');
+
+        // Output fields
+        const resOriginal = document.getElementById('resOriginal');
+        const resPercent = document.getElementById('resPercent');
+        const resGstAmount = document.getElementById('resGstAmount');
+        const resTotal = document.getElementById('resTotal');
+
+        // Formats currency nicely to INR format
+        function formatINR(value) {
+            return new Intl.NumberFormat('en-IN', {
+                style: 'currency',
+                currency: 'INR',
+                maximumFractionDigits: 2
+            }).format(value);
+        }
+
+        // Real-time validation clear on input
+        amountInput.addEventListener('input', () => {
+            if (amountInput.value !== '') {
+                const val = parseFloat(amountInput.value);
+                if (val >= 0) {
+                    clearError();
+                }
+            }
+        });
+
+        customGstRateInput.addEventListener('input', () => {
+            if (customGstRateInput.value !== '') {
+                const val = parseFloat(customGstRateInput.value);
+                if (val >= 0) {
+                    clearCustomError();
+                }
+            }
+        });
+
+        function toggleCustomGstRate() {
+            if (gstPercentSelect.value === 'custom') {
+                customGstGroup.style.display = 'block';
+                customGstRateInput.focus();
+            } else {
+                customGstGroup.style.display = 'none';
+                clearCustomError();
+            }
+        }
+
+        function showError(msg) {
+            errorText.textContent = msg;
+            amountError.classList.add('visible');
+            amountInput.classList.add('is-invalid');
+        }
+
+        function clearError() {
+            amountError.classList.remove('visible');
+            amountInput.classList.remove('is-invalid');
+        }
+
+        function showCustomError(msg) {
+            customErrorText.textContent = msg;
+            customGstError.classList.add('visible');
+            customGstRateInput.classList.add('is-invalid');
+        }
+
+        function clearCustomError() {
+            customGstError.classList.remove('visible');
+            customGstRateInput.classList.remove('is-invalid');
+        }
+
+        function calculateGST() {
+            const amountVal = amountInput.value.trim();
+
+            // 1. Validation for empty amount
+            if (amountVal === '') {
+                showError('Amount cannot be empty. Please enter a value.');
+                resultsPanel.style.display = 'none';
+                return;
+            }
+
+            const amount = parseFloat(amountVal);
+
+            // 2. Validation for invalid number check
+            if (isNaN(amount)) {
+                showError('Please enter a valid numeric amount.');
+                resultsPanel.style.display = 'none';
+                return;
+            }
+
+            // 3. Validation for negative values
+            if (amount < 0) {
+                showError('Amount cannot be negative. Please enter a positive value.');
+                resultsPanel.style.display = 'none';
+                return;
+            }
+
+            // Clear amount error if pass
+            clearError();
+
+            // 4. Custom GST calculation rate selection and validation
+            let gstRate;
+            if (gstPercentSelect.value === 'custom') {
+                const customVal = customGstRateInput.value.trim();
+                if (customVal === '') {
+                    showCustomError('Please enter a custom GST percentage.');
+                    resultsPanel.style.display = 'none';
+                    return;
+                }
+                gstRate = parseFloat(customVal);
+                if (isNaN(gstRate)) {
+                    showCustomError('Please enter a valid numeric GST rate.');
+                    resultsPanel.style.display = 'none';
+                    return;
+                }
+                if (gstRate < 0) {
+                    showCustomError('GST rate cannot be negative. Please enter a positive value.');
+                    resultsPanel.style.display = 'none';
+                    return;
+                }
+                clearCustomError();
+            } else {
+                gstRate = parseFloat(gstPercentSelect.value);
+            }
+
+            // Calculations
+            const gstAmount = (amount * gstRate) / 100;
+            const totalAmount = amount + gstAmount;
+
+            // Render Output
+            resOriginal.textContent = formatINR(amount);
+            resPercent.textContent = `${gstRate}%`;
+            resGstAmount.textContent = formatINR(gstAmount);
+            resTotal.textContent = formatINR(totalAmount);
+
+            // Animate and display results panel
+            resultsPanel.style.display = 'flex';
+            
+            // Scroll to the bottom of the card on mobile to see the output
+            setTimeout(() => {
+                resultsPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }, 100);
+        }
+
+        function resetForm() {
+            amountInput.value = '';
+            customGstRateInput.value = '';
+            gstPercentSelect.selectedIndex = 0; // Reset to 5%
+            customGstGroup.style.display = 'none';
+            clearError();
+            clearCustomError();
+            resultsPanel.style.display = 'none';
+        }
+
+        function openHeroLink() {
+            window.open('https://digitalheroes.co.in', '_blank');
+        }
+    </script>
+</body>
+</html>
